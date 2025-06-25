@@ -1,4 +1,4 @@
-import express, { query, Request, Response, Router } from "express";
+import express, { Request, Response, Router } from "express";
 import Product from "../models/Product";
 import mongoose from "mongoose";
 
