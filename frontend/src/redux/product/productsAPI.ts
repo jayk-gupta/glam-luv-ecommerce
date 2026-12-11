@@ -50,7 +50,13 @@ export const productsApi = createApi({
     getProductById: builder.query<Product, string>({
       query: (id) => `/${id}`,
     }),
+    searchProducts: builder.query<Product[], string>({
+      query: (searchQuery) => ({
+        url: `/search`,
+        params: { q: searchQuery },
+      }),
+    }),
   }),
 });
 
-export const { useGetProductsQuery, useGetProductByIdQuery } = productsApi;
+export const { useGetProductsQuery, useGetProductByIdQuery,useSearchProductsQuery } = productsApi;

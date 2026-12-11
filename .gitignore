@@ -5,14 +5,17 @@ node_modules/
 # Ignore log files
 *.log
 
-# Ignore environment variable files
+# Ignore environment variable files (secrets), in every folder
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
-# Ignore build outputs
-/dist/
-/build/
+# Ignore build outputs, in every folder
+dist/
+build/
+
+# Uploaded user photos must never be committed
+uploads/
 
 # Ignore system files
 .DS_Store

@@ -1,25 +1,23 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import "./App.css";
-
-import HomePage from "./pages/HomePage";
-import AboutPage from "./pages/AboutPage";
-import CartPage from "./pages/CartPage";
-import UserAccountPage from "./pages/UserAccountPage";
-
-import Layout from "./Layout/Layout";
-import ProductsPage from "./pages/ProductsPage";
-import LoginPage from "./pages/LoginPage";
-import SignUpPage from "./pages/SignUpPage";
-import ContactUs from "./pages/ContactUs";
-import Product from "./components/Product/Product";
-import { useDispatch } from "react-redux";
 import { useGetMeQuery } from "./redux/user/authAPI";
-import { useEffect } from "react";
-import { setCredentials } from "./redux/user/authSlice";
+import { lazy } from "react";
 import ProtectedRoute from "./ProtectedRoute";
 import { Toaster } from "sonner";
 import LogoutDialog from "./components/ui/custom/LogoutDialog";
-import FaqPage from "./pages/FaqPage";
+import "./App.css";
+import Layout from "./Layout/Layout";
+
+const HomePage = lazy(() => import("./pages/HomePage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const CartPage = lazy(() => import("./pages/CartPage"));
+const UserAccountPage = lazy(() => import("./pages/UserAccountPage"));
+const ProductsPage = lazy(() => import("./pages/ProductsPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const SignUpPage = lazy(() => import("./pages/SignUpPage"));
+const ContactUs = lazy(() => import("./pages/ContactUs"));
+const Product = lazy(() => import("./components/Product/Product"));
+const FaqPage = lazy(() => import("./pages/FaqPage"));
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -43,7 +41,11 @@ const router = createBrowserRouter([
       },
       {
         path: "/account",
-        element: <UserAccountPage />,
+        element: (
+          <ProtectedRoute>
+            <UserAccountPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/products",
@@ -77,13 +79,8 @@ const router = createBrowserRouter([
   },
 ]);
 function App() {
-  const { data, isSuccess } = useGetMeQuery();
-  const dispatch = useDispatch();
-  useEffect(() => {
-    if (isSuccess && data) {
-      dispatch(setCredentials({ email: data.email }));
-    }
-  }, [isSuccess, data, dispatch]);
+  // Asks the backend who is logged in. authSlice listens for the answer.
+  useGetMeQuery();
   return (
     <div className="w-full bg-[#FAFAFA]">
       <RouterProvider router={router} />

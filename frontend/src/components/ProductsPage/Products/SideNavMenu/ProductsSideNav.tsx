@@ -1,69 +1,48 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { categories } from "@/lib/categories";
+import { cn } from "@/lib/utils";
 
-const categories = [
-  {
-    category: "Face",
-    products: [
-      { ui: "Blush", api: "blush" },
-      { ui: "Bronzer", api: "bronzer" },
-      { ui: "Foundation", api: "foundation" },
-    ],
-  },
-  {
-    category: "Eyes",
-    products: [
-      { ui: "Eyebrow", api: "eyebrow" },
-      { ui: "Eyeliner", api: "eyeliner" },
-      { ui: "Eyeshadow", api: "eyeshadow" },
-      { ui: "Mascara", api: "mascara" },
-    ],
-  },
-  {
-    category: "Lips",
-    products: [
-      { ui: "Lip Liner", api: "lip_liner" },
-      { ui: "Lipstick", api: "lipstick" },
-    ],
-  },
-  { category: "Nails", products: [{ ui: "Nail Polish", api: "nail_polish" }] },
-];
+const itemStyle =
+  "block rounded-md px-3 py-1.5 transition-colors hover:text-primary";
+const activeStyle = "bg-[#FFEAF6] text-primary font-semibold";
 
-function ProductSideNav() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const currentSubcategory = location.pathname.split("/")[3]
-
-  const handleClick = (
-    category: string,
-    product: { ui: string; api: string }
-  ) => {
-    const categorySlug = category.toLowerCase();
-    const productSlug = product.api.toLowerCase();
-    navigate(`/products/${categorySlug}/${productSlug}`, {
-      state: { title: product.api,label:product.ui },
-    });
-  };
+// The category list: a sidebar on desktop, a "Filter" panel on phones.
+function ProductSideNav({ onSelect }: { onSelect?: () => void }) {
+  const { subCategory } = useParams();
+  // Also used in the phone menu, which is open on every page.
+  const isAllProducts = useLocation().pathname === "/products";
 
   return (
-      <div className=" bg-white flex flex-col gap-8 w-90 px-4 py-4">
-          <h3 className="text-2xl font-semibold border-b border-gray-400 py-4">Categories</h3>
+    <nav aria-label="Categories" className="flex flex-col gap-5">
+      <Link
+        to="/products"
+        onClick={onSelect}
+        className={cn(itemStyle, isAllProducts && activeStyle)}
+      >
+        All products
+      </Link>
       {categories.map((category) => (
-        <div key={category.category} className="mb-6">
-          <h4 className="text-xl font-bold mb-2">{category.category}</h4>
+        <div key={category.category}>
+          <h4 className="px-3 mb-1 font-bold">{category.category}</h4>
           <ul className="space-y-1">
             {category.products.map((product) => (
-              <li
-                key={product.api}
-                onClick={() => handleClick(category.category, product)}
-                    className={`cursor-pointer text-md hover:text-primary
-                 ${currentSubcategory === product.api ? "text-primary font-semibold" : "hover:text-primary"}`} >
-                {product.ui}
+              <li key={product.api}>
+                <Link
+                  to={`/products/${category.category.toLowerCase()}/${product.api}`}
+                  onClick={onSelect}
+                  className={cn(
+                    itemStyle,
+                    subCategory === product.api && activeStyle
+                  )}
+                >
+                  {product.ui}
+                </Link>
               </li>
             ))}
           </ul>
         </div>
       ))}
-    </div>
+    </nav>
   );
 }
 

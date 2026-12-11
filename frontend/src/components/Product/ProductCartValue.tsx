@@ -1,25 +1,36 @@
-
-
 interface Props {
-  quantity: number
-  setQuantity: (value: number) => void 
+  quantity: number;
+  setQuantity: (value: number) => void;
 }
 
-const ProductCartValue: React.FC<Props> = ({quantity,setQuantity}) => {
+const maxValue = 10;
+const minValue = 1;
 
-    const maxValue = 10
-    const minValue = 0;
+const buttonStyle =
+  "px-4 text-2xl enabled:cursor-pointer enabled:hover:text-primary disabled:opacity-30";
 
-const handleIncrement = () => quantity < maxValue && setQuantity(quantity + 1);
+const ProductCartValue: React.FC<Props> = ({ quantity, setQuantity }) => (
+  <div className="flex items-center rounded-lg border-2 border-gray-300 bg-white">
+    <button
+      type="button"
+      aria-label="Decrease quantity"
+      className={buttonStyle}
+      disabled={quantity <= minValue}
+      onClick={() => setQuantity(quantity - 1)}
+    >
+      -
+    </button>
+    <span className="w-6 text-center text-lg">{quantity}</span>
+    <button
+      type="button"
+      aria-label="Increase quantity"
+      className={buttonStyle}
+      disabled={quantity >= maxValue}
+      onClick={() => setQuantity(quantity + 1)}
+    >
+      +
+    </button>
+  </div>
+);
 
-const handleDecrement = () => quantity > minValue && setQuantity(quantity - 1);
-
-  return (
-    <div className="flex gap-6 items-center text-xl border-2 py-2 px-4 rounded-lg">
-      <button onClick={handleDecrement} className="text-2xl cursor-pointer">-</button>
-      <p>{quantity}</p>
-      <button onClick={handleIncrement} className="text-2xl cursor-pointer">+</button>
-    </div>
-  );
-};
-export default ProductCartValue
+export default ProductCartValue;

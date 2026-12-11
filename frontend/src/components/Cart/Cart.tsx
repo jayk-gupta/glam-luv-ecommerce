@@ -3,8 +3,11 @@ import {
   useRemoveFromCartMutation,
   useUpdateCartItemMutation,
 } from "@/redux/cart/cartAPI";
+import { Link } from "react-router-dom";
 import { Button } from "../ui/button";
 import { toast } from "sonner";
+import ProductImage from "../ui/custom/ProductImage";
+import { formatPrice, formatRupees, toRupees } from "@/lib/formatPrice";
 
 interface CartItem {
   product: {
@@ -36,95 +39,119 @@ const Cart = ({ items }: { items: CartItem[] }) => {
       console.error("Failed to remove item:", error);
     }
   };
+  const handleClear = async () => {
+    try {
+      await clearCart().unwrap();
+      toast("Cart cleared");
+    } catch {
+      toast.error("Could not clear the cart. Please try again.");
+    }
+  };
 
   if (items.length === 0) {
-    return <p className="text-center">Your cart is empty.</p>;
+    return (
+      <div className="py-10 text-center">
+        <p className="mb-4">Your cart is empty.</p>
+        <Button asChild>
+          <Link to="/products">Browse products</Link>
+        </Button>
+      </div>
+    );
   }
 
+  // Adds up the same rounded rupee prices that are shown on each row.
   const total = items.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
+    (sum, item) => sum + (toRupees(item.product.price) ?? 0) * item.quantity,
     0
   );
+  const hasUnpriced = items.some(
+    (item) => toRupees(item.product.price) === null
+  );
+  const units = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="px-40 flex gap-16 ">
-      <div className="flex w-2/3 flex-col bg-white shadow-lg p-4">
+    <div className="flex flex-col lg:flex-row lg:items-start gap-6">
+      <div className="flex flex-1 flex-col rounded-xl bg-white shadow-sm p-3 sm:p-4">
         {items.map((item) => (
           <div
             key={item.product._id}
-            className="flex items-center gap-24  pb-4 border-b border-gray-300  p-4"
+            className="flex gap-3 sm:gap-6 border-b border-gray-200 py-4"
           >
-            <img
-              src={item.product.api_featured_image}
-              alt={item.product.name}
-              className="w-40 h-40 object-cover rounded"
-            />
-            <div className="gap-2 w-64 flex flex-col text-lg">
-              <div className="truncate font-semibold">{item.product.name}</div>
-
-              <div className="text-lg text-gray-600">Qty: {item.quantity}</div>
-              <div className="text-lg font-medium">
-                Price: ${item.product.price}
+            <Link to={`/product/${item.product._id}`} className="shrink-0">
+              <ProductImage
+                src={item.product.api_featured_image}
+                alt={item.product.name}
+                className="w-20 h-20 sm:w-32 sm:h-32 rounded"
+              />
+            </Link>
+            <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="font-semibold capitalize line-clamp-2">
+                  {item.product.name}
+                </p>
+                <p className="mt-1 font-medium text-primary">
+                  {formatPrice(item.product.price)}
+                </p>
               </div>
-            </div>
-            {/*   QUANTITY */}
-            <div className="quantity flex items-center gap-4 text-lg text-gray-600 ">
-              <Button
-                className="border px-2 text-white"
-                onClick={() =>
-                  handleUpdate(item.product._id, item.quantity - 1)
-                }
-                disabled={item.quantity <= 1}
-              >
-                -
-              </Button>
-              <span className="font-semibold">{item.quantity}</span>
-              <Button
-                className="border px-2  text-white"
-                onClick={() =>
-                  handleUpdate(item.product._id, item.quantity + 1)
-                }
-              >
-                +
-              </Button>
-            </div>
-            <div>
-              <Button
-                className="text-white cursor-pointer"
-                onClick={() => handleRemove(item.product._id)}
-              >
-                Remove
-              </Button>
+              {/*   QUANTITY */}
+              <div className="flex shrink-0 items-center gap-3">
+                <Button
+                  aria-label="Decrease quantity"
+                  onClick={() =>
+                    handleUpdate(item.product._id, item.quantity - 1)
+                  }
+                  disabled={item.quantity <= 1}
+                >
+                  -
+                </Button>
+                <span className="w-6 text-center font-semibold">
+                  {item.quantity}
+                </span>
+                <Button
+                  aria-label="Increase quantity"
+                  onClick={() =>
+                    handleUpdate(item.product._id, item.quantity + 1)
+                  }
+                >
+                  +
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="cursor-pointer"
+                  onClick={() => handleRemove(item.product._id)}
+                >
+                  Remove
+                </Button>
+              </div>
             </div>
           </div>
         ))}
-        <div>
-          <Button
-            className="text-white cursor-pointer py-2 m-4"
-            onClick={() => {
-              clearCart();
-              toast("Cart deleted successfully");
-            }}
-          >
+        <div className="pt-4">
+          <Button variant="outline" className="cursor-pointer" onClick={handleClear}>
             Clear Cart
           </Button>
         </div>
       </div>
 
-      <div className=" text-lg flex flex-col justify-between shadow-xl p-4 w-80 h-90 bg-white">
-        <div className="flex flex-col gap-4">
-          <h4 className="font-semibold border-b border-gray-500 mb-2 text-2xl ">
-            Summary
-          </h4>
-          <p className="text-xl">Total Items: {items.length}</p>
-          <p className="text-xl">
-            SubTotal: <span className="font-bold">${total.toFixed(2)}</span>
+      <div className="flex w-full lg:w-80 flex-col gap-4 rounded-xl bg-white p-5 shadow-sm">
+        <h4 className="border-b border-gray-200 pb-3 text-2xl font-semibold">
+          Summary
+        </h4>
+        <p className="flex justify-between">
+          <span>Total items</span>
+          <span>{units}</span>
+        </p>
+        <p className="flex justify-between text-lg">
+          <span>Subtotal</span>
+          <span className="font-bold">{formatRupees(total)}</span>
+        </p>
+        {hasUnpriced && (
+          <p className="text-sm text-gray-500">
+            Items without a price are not included.
           </p>
-        </div>
-
-        <Button className="mb-4">Proceed to payment</Button>
+        )}
+        <Button>Proceed to payment</Button>
       </div>
-      <div></div>
     </div>
   );
 };

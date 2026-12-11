@@ -1,37 +1,8 @@
 import {  useNavigate } from "react-router-dom";
+import { categories } from "@/lib/categories";
 type CategoriesNavProps = {
   closeCategoryNav: (value: boolean) => void;
 };
-const categories = [
-  {
-    category: "Face",
-    products: [
-      { ui: "Blush", api: "blush" },
-      { ui: "Bronzer", api: "bronzer" },
-      { ui: "Foundation", api: "foundation" },
-    ],
-  },
-  {
-    category: "Eyes",
-    products: [
-      { ui: "Eyebrow", api: "eyebrow" },
-      { ui: "Eyeliner", api: "eyeliner" },
-      { ui: "Eyeshadow", api: "eyeshadow" },
-      { ui: "Mascara", api: "mascara" },
-    ],
-  },
-  {
-    category: "Lips",
-    products: [
-      { ui: "Lip Liner", api: "lip_liner" },
-      { ui: "Lipstick", api: "lipstick" },
-    ],
-  },
-  {
-    category: "Nails",
-    products: [{ ui: "Nail Polish", api: "nail_polish" }],
-  },
-];
 function CategoriesNav({ closeCategoryNav }: CategoriesNavProps) {
   const navigate = useNavigate();
   const handleCategoryClick = (
@@ -41,9 +12,7 @@ function CategoriesNav({ closeCategoryNav }: CategoriesNavProps) {
     closeCategoryNav(false);
     const categorySlug = category.toLowerCase();
     const productSlug = product.api.toLowerCase();
-    navigate(`/products/${categorySlug}/${productSlug}`, {
-      state: { title: product.api, label: product.ui },
-    });
+    navigate(`/products/${categorySlug}/${productSlug}`);
   };
 
   return (

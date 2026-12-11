@@ -14,6 +14,7 @@ import { toast } from "sonner";
 function LoginForm() {
   const dispatch = useDispatch();
   const [LogIn, { isLoading, error }] = useLoginMutation();
+
   const navigate = useNavigate();
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
@@ -34,7 +35,7 @@ function LoginForm() {
     }
   }
   return (
-    <div className="w-1/3 p-16 rounded-2xl bg-white shadow-lg">
+    <div className="w-full max-w-md p-6 sm:p-12 rounded-2xl bg-white shadow-lg">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className=" flex flex-col gap-2">
@@ -56,7 +57,7 @@ function LoginForm() {
               className="py-6"
             />
           </div>
-          {error && <Error error={error} />}
+          {error != null && <Error error={error} />}
 
           <Button
             variant="default"

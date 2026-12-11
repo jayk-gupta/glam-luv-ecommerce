@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { cn } from "@/lib/utils";
 
 interface ProductColor {
   hex_value: string;
@@ -10,62 +11,36 @@ interface ProductColorsProps {
 }
 
 const ProductColors: React.FC<ProductColorsProps> = ({ colors }) => {
-  const [selectedColor, setSelectedColor] = useState(
-    colors[0]?.colour_name || ""
-  );
+  // Store the position, because some shades share a name or have none.
+  const [selected, setSelected] = useState(0);
 
-  const handleSelectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedColor(event.target.value);
-  };
+  if (colors.length === 0) return null;
 
   return (
     <div>
-      {/* Dropdown to select colors */}
-      <div className="mb-4 w-full ">
- 
-        <select
-          id=""
-          value={selectedColor}
-          onChange={handleSelectChange}
-          className="w-full p-2  bg-[#F8F8F8] rounded-lg"
-        >
-          {colors.map((color, index) => (
-            <option className={ `bg-${color.hex_value}`} key={index} value={color.colour_name}>
-              <span
-                className="color-swatch w-6 h-6 rounded-full border"
-                style={{ backgroundColor: color.hex_value }}
-                title={color.colour_name}
-              ></span>
-              {color.colour_name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Display colors below */}
-      <div className="flex gap-4 py-6 flex-wrap">
+      <p className="mb-3 text-sm">
+        <span className="font-semibold">Shade:</span>{" "}
+        {colors[selected]?.colour_name || `Option ${selected + 1}`}
+      </p>
+      <div className="flex flex-wrap gap-2">
         {colors.map((color, index) => (
-          <div
+          <button
             key={index}
-            className={`color-item flex items-center gap-2 ${
-              selectedColor === color.colour_name ? "border-blue-500" : ""
-            }`}
-            onClick={() => setSelectedColor(color.colour_name)}
+            type="button"
+            title={color.colour_name}
+            aria-label={color.colour_name || `Shade ${index + 1}`}
+            aria-pressed={selected === index}
+            onClick={() => setSelected(index)}
+            className={cn(
+              "cursor-pointer rounded-full border-2 p-0.5 transition duration-200 hover:scale-110",
+              selected === index ? "border-primary" : "border-transparent"
+            )}
           >
-            <div
-              className={`p-[2px] flex items-center justify-center rounded-full ${
-                selectedColor === color.colour_name
-                  ? "border-gray-600 border"
-                  : ""
-              }`}
-            >
-              <div
-                className="color-swatch w-12 h-12 rounded-full border"
-                style={{ backgroundColor: color.hex_value }}
-                title={color.colour_name}
-              ></div>
-            </div>
-          </div>
+            <span
+              className="block h-9 w-9 rounded-full border border-black/10"
+              style={{ backgroundColor: color.hex_value }}
+            />
+          </button>
         ))}
       </div>
     </div>

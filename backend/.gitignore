@@ -2,5 +2,10 @@
 node_modules/
 dist/
 
-# Ignore environment files
+# Ignore environment files (secrets)
 .env
+.env.*
+!.env.example
+
+# Uploaded user photos must never be committed
+uploads/

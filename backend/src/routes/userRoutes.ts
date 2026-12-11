@@ -1,11 +1,16 @@
-import { jwtAuthMiddleware } from "../jwt";
+import express from "express";
+import { jwtAuthMiddleware } from "../jwt.js";
+import { asyncHandler } from "../middleware/errorHandler.js";
+import {
+  getProfile,
+  updateProfile,
+  deleteProfile,
+} from "../controllers/userController.js";
 
-const express = require("express")
-const userController = require("../controllers/userController");
 const router = express.Router();
 
-router.get("/get", jwtAuthMiddleware, userController.getProfile);
-router.patch("/update", jwtAuthMiddleware, userController.updateProfile);
-router.delete("/delete", jwtAuthMiddleware, userController.deleteProfile);
+router.get("/get", jwtAuthMiddleware, asyncHandler(getProfile));
+router.patch("/update", jwtAuthMiddleware, asyncHandler(updateProfile));
+router.delete("/delete", jwtAuthMiddleware, asyncHandler(deleteProfile));
 
-module.exports = router;
+export default router;

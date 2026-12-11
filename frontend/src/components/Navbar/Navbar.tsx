@@ -1,5 +1,5 @@
 import { VscAccount } from "react-icons/vsc";
-import { IoBagOutline } from "react-icons/io5";
+import { IoBagOutline, IoCloseOutline, IoMenuOutline } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import CategoriesNav from "./CategoriesNav";
 import { useState } from "react";
@@ -11,12 +11,15 @@ import { CrossOutline } from "../Icons/Icons";
 import { openLogoutDialog } from "@/redux/user/dialogSlice";
 import styles from "./navbar.module.css";
 import { toast } from "sonner";
+import SearchBar from "./SearchBar";
+import ProductSideNav from "../ProductsPage/Products/SideNavMenu/ProductsSideNav";
 
 const navItemStyle =
-  "hover:cursor-pointer hover:text-[#E80071] uppercase text-xl font-semibold";
+  "hover:cursor-pointer hover:text-[#E80071] uppercase font-semibold";
 
 function Navbar() {
   const [showCategories, setShowCategories] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const authTrigger = useSelector((state: RootState) => state.auth.authTrigger);
   const { data } = useGetCartQuery(authTrigger);
   const dispatch = useDispatch();
@@ -25,25 +28,39 @@ function Navbar() {
     (state: RootState) => state.auth.isAuthenticated
   );
   const [showAccountOptions, setshowAccountOptions] = useState(false);
-  const quantity = data?.items.length || 0;
+  // Total units in the bag: 3 of one lipstick counts as 3.
+  const quantity =
+    data?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
   // Handlers for mouse events
   const handleMouseEnter = () => setShowCategories(true);
   const handleMouseLeave = () => setShowCategories(false);
+  const closeMobileMenu = () => setShowMobileMenu(false);
 
   return (
     <>
-      <nav className="bg-[#FFEAF6] flex justify-between py-4 items-center lg:text-2xl md:w-full md:text-xl md:px-12">
-        <Link to="/">
-          <div
-            className={`lg:text-4xl text-primary md:text-2xl text-lg ${styles.logo}`}
-            onMouseEnter={handleMouseLeave}
-          >
-            Glam Luv
-          </div>
+      {/* Phones: menu, logo and icons on one row, search below.
+          Large screens: everything on one row. */}
+      <nav className="bg-[#FFEAF6] flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-2 px-4 md:px-12 py-3 lg:py-4">
+        <button
+          className="lg:hidden text-3xl"
+          aria-label={showMobileMenu ? "Close menu" : "Open menu"}
+          aria-expanded={showMobileMenu}
+          onClick={() => setShowMobileMenu((open) => !open)}
+        >
+          {showMobileMenu ? <IoCloseOutline /> : <IoMenuOutline />}
+        </button>
+
+        <Link
+          to="/"
+          className={`text-2xl xl:text-4xl text-primary whitespace-nowrap ${styles.logo}`}
+          onMouseEnter={handleMouseLeave}
+          onClick={closeMobileMenu}
+        >
+          Glam Luv
         </Link>
 
-        <div className="flex items-center">
-          <ul className="flex gap-4 text-sm sm:text-lg lg:text-2xl">
+        <ul className="hidden lg:flex flex-1 justify-center gap-10 xl:gap-20 text-lg xl:text-xl">
+          <li>
             <Link
               className={navItemStyle}
               onMouseEnter={handleMouseLeave}
@@ -51,57 +68,66 @@ function Navbar() {
             >
               About
             </Link>
-            <Link to="/products">
-              <div className={navItemStyle} onMouseEnter={handleMouseEnter}>
-                Products
-              </div>
+          </li>
+          <li>
+            <Link
+              className={navItemStyle}
+              onMouseEnter={handleMouseEnter}
+              onClick={handleMouseLeave}
+              to="/products"
+            >
+              Products
             </Link>
-
+          </li>
+          <li>
             <Link
               className={navItemStyle}
               onMouseEnter={handleMouseLeave}
               to="/contact"
             >
-              Contact Us
+              Contact
             </Link>
-          </ul>
+          </li>
+        </ul>
+
+        <div className="order-last w-full lg:order-none lg:w-80">
+          <SearchBar />
         </div>
-        <div className="flex px-4 gap-2 relative">
+
+        <div className="relative ml-auto lg:ml-0 flex items-center gap-3">
           {!isAuthenticated ? (
-            <Link to="/login">
-              <VscAccount className="text-3xl" aria-label="Account" />
+            <Link to="/login" aria-label="Log in">
+              <VscAccount className="text-3xl" />
             </Link>
           ) : (
-            <VscAccount
+            <button
+              aria-label="Account menu"
+              aria-expanded={showAccountOptions}
+              className="cursor-pointer"
               onClick={() => {
                 setshowAccountOptions((prev) => !prev);
               }}
-              className="text-3xl"
-              aria-label="Account"
-            />
+            >
+              <VscAccount className="text-3xl" />
+            </button>
           )}
 
           {/* account, logout box */}
-          {isAuthenticated ? (
+          {isAuthenticated && (
             <div
               className={`
-         ${
-           showAccountOptions
-             ? "opacity-100 scale-100 pointer-events-auto"
-             : "opacity-0 scale-95 pointer-events-none"
-         }
-            flex absolute  top-10 right-16 flex-col text-lg bg-white py-4 px-4
-           transition duration-500 
-            `}
+                ${
+                  showAccountOptions
+                    ? "opacity-100 scale-100 visible"
+                    : "opacity-0 scale-95 invisible"
+                }
+                flex absolute z-50 top-10 right-0 flex-col text-lg bg-white shadow-lg rounded-md pt-8 pb-3 px-6
+                transition-all duration-300
+              `}
             >
-              <Button
-                variant="ghost"
-                className="
-              cursor-pointer"
-              >
+              <Button variant="ghost" className="cursor-pointer" asChild>
                 <Link
                   to="/account"
-                  className="text-sm"
                   onClick={() => {
                     setshowAccountOptions(false);
                   }}
@@ -126,45 +152,46 @@ function Navbar() {
                 Logout
               </Button>
             </div>
-          ) : (
-            <></>
           )}
 
           {/* cart */}
           {isAuthenticated ? (
-            <Link to="/cart" className="relative">
-              <IoBagOutline
-                className="text-3xl"
-                aria-label="Cart"
-                onClick={() => {
-                  if (!isAuthenticated) {
-                    toast("Please login!");
-                  }
-                }}
-              />
-              <div className="text-sm absolute bg-white left-4 bottom-4 px-2 rounded-full">
+            <Link to="/cart" className="relative" aria-label="Cart">
+              <IoBagOutline className="text-3xl" />
+              <span className="text-xs absolute bg-white left-4 bottom-4 px-1.5 rounded-full">
                 {quantity}
-              </div>
+              </span>
             </Link>
           ) : (
-            <>
-              <IoBagOutline
-                className="text-3xl cursor-pointer"
-                aria-label="Cart"
-                onClick={() => {
-                  if (!isAuthenticated) {
-                    toast("Please login!");
-                  }
-                }}
-              />
-            </>
+            <button
+              aria-label="Cart"
+              className="cursor-pointer"
+              onClick={() => toast("Please login!")}
+            >
+              <IoBagOutline className="text-3xl" />
+            </button>
           )}
         </div>
       </nav>
 
-      {/* Categories Navigation */}
+      {/* Phone menu: opens by tap */}
+      {showMobileMenu && (
+        <div className="lg:hidden border-b border-gray-200 bg-white p-4 shadow-md">
+          <div className="flex gap-8 px-3 pb-4 mb-4 border-b border-gray-200">
+            <Link to="/about" className={navItemStyle} onClick={closeMobileMenu}>
+              About
+            </Link>
+            <Link to="/contact" className={navItemStyle} onClick={closeMobileMenu}>
+              Contact
+            </Link>
+          </div>
+          <ProductSideNav onSelect={closeMobileMenu} />
+        </div>
+      )}
+
+      {/* Categories Navigation (desktop, on hover) */}
       {showCategories && (
-        <div className="" onMouseLeave={handleMouseLeave}>
+        <div className="hidden lg:block" onMouseLeave={handleMouseLeave}>
           <CategoriesNav closeCategoryNav={setShowCategories} />
         </div>
       )}

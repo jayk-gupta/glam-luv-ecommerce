@@ -1,4 +1,4 @@
-import Product from "../models/Product";
+import Product from "../models/Product.js";
 import express, { query, Request, Response, Router } from "express";
 const router = Router();
 
