@@ -34,12 +34,12 @@ interface RemoveFromCartRequest {
 
 export const cartAPI = createApi({
   reducerPath: "cartApi",
-  baseQuery: createBaseQuery("cart/"),
+  baseQuery: createBaseQuery("cart"),
   tagTypes: ["Cart"],
   endpoints: (builder) => ({
     // GET CART
     getCart: builder.query<CartResponse,number | void>({
-      query: (_trigger) => "",
+      query: () => "",
       providesTags: ["Cart"],
     }),
 

@@ -25,13 +25,13 @@ function OtpForm({ onSuccess }: { onSuccess: () => void }) {
       await verifyOtp({ email, otp: values.otp }).unwrap();
       // Optionally navigate to password step
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.log(error);
     }
   }
 
   return (
-    <div className="w-1/3 p-16 rounded-2xl bg-white">
+    <div className="w-full max-w-md p-6 sm:p-12 rounded-2xl bg-white">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
@@ -62,8 +62,7 @@ function OtpForm({ onSuccess }: { onSuccess: () => void }) {
               )}
             ></Controller>
           </div>
-          {error && <Error error={error} />}
-
+          {error != null && <Error error={error} />}
           <Button
             variant="default"
             type="submit"

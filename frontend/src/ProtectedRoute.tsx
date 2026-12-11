@@ -1,16 +1,18 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
-import { useGetMeQuery } from "./redux/user/authAPI";
+import { useSelector } from "react-redux";
+import { RootState } from "./redux/store";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { data, isLoading,error} = useGetMeQuery();
-  if (isLoading) return <div>Checking auth...</div>;
+  const { isAuthenticated, isCheckingSession } = useSelector(
+    (state: RootState) => state.auth
+  );
 
-  // Instead of checking Redux, use direct API response
-  if (error || !data?.email) {
-    return <Navigate to="/login" replace />;
-  }
-
+  // Wait for the answer before deciding, or a page refresh would
+  // send a logged-in user to the login page.
+  if (isCheckingSession)
+    return <p className="text-center py-20">Loading...</p>;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 

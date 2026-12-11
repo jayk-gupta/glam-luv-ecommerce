@@ -12,6 +12,7 @@ import { closeLogoutDialog } from "@/redux/user/dialogSlice";
 import { Button } from "../button";
 import { useLogoutMutation } from "@/redux/user/authAPI";
 import { logout } from "@/redux/user/authSlice";
+import { userAPI } from "@/redux/user/userAPI";
 import { toast } from "sonner";
 
 const LogoutDialog = () => {
@@ -25,8 +26,10 @@ const LogoutDialog = () => {
     try {
       await logoutAction().unwrap();
       dispatch(logout());
+      // Forget the cached profile so the next user never sees it.
+      dispatch(userAPI.util.resetApiState());
       toast.success("Logged out successfully");
-    } catch (error) {
+    } catch {
       toast.error("Logout failed");
     } finally {
       dispatch(closeLogoutDialog());

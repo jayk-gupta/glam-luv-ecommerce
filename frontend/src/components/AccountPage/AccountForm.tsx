@@ -1,30 +1,29 @@
 import { useForm } from "react-hook-form";
-// import { useDispatch } from "react-redux";
-import { formSchema, FormSchema } from "./FormSchema";
+import { useDispatch } from "react-redux";
+import { formSchema, FormSchema, isEmptyAddress } from "./FormSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "../ui/form";
 import {
   useDeleteUserProfileMutation,
   useGetUserProfileQuery,
   useUpdateUserProfileMutation,
+  userAPI,
 } from "@/redux/user/userAPI";
 
 import { Button } from "../ui/button";
 import { FormInput } from "../ui/custom/FormInput";
-import { useClearCartMutation } from "@/redux/cart/cartAPI";
+import { logout } from "@/redux/user/authSlice";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 function AccountForm() {
-  // const dispatch = useDispatch();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { data: userData } = useGetUserProfileQuery();
   const [updateProfile, { isLoading: isUpdating }] =
     useUpdateUserProfileMutation();
   const [deleteProfile, { isLoading: isDeleting }] =
     useDeleteUserProfileMutation();
-  // cart
-  const [ clearCart ] = useClearCartMutation();
   // form
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
@@ -60,7 +59,11 @@ function AccountForm() {
   });
   async function onSubmit(values: FormSchema) {
     try {
-      await updateProfile(values).unwrap();
+      // Don't send a blank address: the backend would reject it.
+      const { address, ...profile } = values;
+      await updateProfile(
+        address && !isEmptyAddress(address) ? values : profile
+      ).unwrap();
       toast("Profile updated successfully");
     } catch (error) {
       console.log(error);
@@ -71,7 +74,7 @@ function AccountForm() {
     <div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div className=" flex flex-col gap-2 px-64 ">
+          <div className="flex flex-col gap-2">
             <h3 className="text-2xl font-semibold">Your Account</h3>
             <FormInput
               name="name"
@@ -133,17 +136,17 @@ function AccountForm() {
                 form={form}
               />
             </div>
-            <div className="flex gap-4 mt-12">
+            <div className="flex flex-col sm:flex-row gap-4 mt-12">
               <Button
                 type="submit"
                 disabled={isUpdating}
-                className="w-1/2
-
-           "
+                className="w-full sm:w-1/2"
               >
                 {isUpdating ? "Saving..." : "Save Changes"}
               </Button>
               <Button
+                // Without this, clicking Delete would also submit the form.
+                type="button"
                 onClick={async () => {
                   if (
                     confirm(
@@ -152,9 +155,13 @@ function AccountForm() {
                   ) {
                     try {
                       await deleteProfile().unwrap();
-                      await clearCart();
                       toast("Account deleted successfully!");
-                      navigate("/");
+                      // Leave the protected page first, then log out in the UI.
+                      // flushSync switches pages immediately; otherwise logging
+                      // out redirects to /login while home is still loading.
+                      await navigate("/", { flushSync: true });
+                      dispatch(logout());
+                      dispatch(userAPI.util.resetApiState());
                     } catch (error) {
                       console.error(error);
                       alert("Failed to delete account.");
@@ -162,7 +169,7 @@ function AccountForm() {
                   }
                 }}
                 disabled={isDeleting}
-                className="w-1/2 "
+                className="w-full sm:w-1/2"
               >
                 {isDeleting ? "Deleting..." : "Delete Account"}
               </Button>

@@ -3,7 +3,7 @@ import AccountForm from '@/components/AccountPage/AccountForm'
 
 function UserAccountPage() {
   return (
-    <div className='px-64 pt-12'>
+    <div className='mx-auto w-full max-w-3xl px-4 pt-8 sm:pt-12'>
       <div>
         <AccountForm/>
       </div>

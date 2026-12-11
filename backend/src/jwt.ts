@@ -1,5 +1,13 @@
-const jwt = require("jsonwebtoken");
+import jwt from "jsonwebtoken";
 import { Request, Response ,NextFunction, RequestHandler} from "express";
+
+// Fails with a clear message if the variable is missing.
+function getSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is not set");
+  return secret;
+}
+
 const jwtAuthMiddleware = (req:Request, res:Response, next:NextFunction) => {
 
   const token = req.cookies?.token;
@@ -10,7 +18,7 @@ const jwtAuthMiddleware = (req:Request, res:Response, next:NextFunction) => {
   }
   try {
     // verify jwt token
-    const decodedValue = jwt.verify(token, process.env.JWT_SECRET);
+    const decodedValue = jwt.verify(token, getSecret());
     (req as any).userPayload = decodedValue;
     next();
   } catch (error: any) {
@@ -24,7 +32,7 @@ const jwtAuthMiddleware = (req:Request, res:Response, next:NextFunction) => {
 
 // function to generate jwt token
 const generateToken = (userData:any) => {
-  return jwt.sign(userData, process.env.JWT_SECRET,{expiresIn: "2d"});
+  return jwt.sign(userData, getSecret(), { expiresIn: "2d" });
 };
 
 export { jwtAuthMiddleware, generateToken };

@@ -26,13 +26,13 @@ function SignupForm({ onSuccess }: { onSuccess: () => void }) {
       await startSignup({ email }).unwrap();
       dispatch(setSignupEmail(email));
       onSuccess();
-    } catch (error: any) {
+    } catch (error) {
       console.log(error);
     }
   }
 
   return (
-    <div className="w-1/3 p-16 rounded-2xl bg-white">
+    <div className="w-full max-w-md p-6 sm:p-12 rounded-2xl bg-white">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className=" flex flex-col gap-2">
@@ -46,7 +46,7 @@ function SignupForm({ onSuccess }: { onSuccess: () => void }) {
               className="py-6"
             />
           </div>
-          {error && <Error error={error} />}
+          {error != null && <Error error={error} />}
 
           <Button
             variant="default"
@@ -58,12 +58,12 @@ function SignupForm({ onSuccess }: { onSuccess: () => void }) {
           </Button>
         </form>
       </Form>
-          <p className="pt-12 text-center">
-              Already have an account
-              <Link to="/login">
-                <span className="underline pl-2 hover:text-[#E80071]">Log In</span>
-              </Link>
-            </p>
+      <p className="pt-12 text-center">
+        Already have an account
+        <Link to="/login">
+          <span className="underline pl-2 hover:text-[#E80071]">Log In</span>
+        </Link>
+      </p>
     </div>
   );
 }

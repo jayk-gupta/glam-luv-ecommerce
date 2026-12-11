@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils"; 
+import { cn } from "@/lib/utils";
 import { formatResponse } from "./textFormatter";
 
 interface ChatMessage {
@@ -30,15 +30,12 @@ function Chatbot() {
   const handleSendMessage = async () => {
     if (!input.trim() && !imageFile) return;
 
-    if (imageFile) {
-      // Show user's prompt in chat
-      if (input.trim()) {
-        setChatMessages((prev) => [
-          ...prev,
-          { sender: "user", message: input },
-        ]);
-      }
+    // Show user message immediately
+    if (input.trim()) {
+      setChatMessages((prev) => [...prev, { sender: "user", message: input }]);
+    }
 
+    if (imageFile) {
       const formData = new FormData();
       formData.append(
         "prompt",
@@ -56,17 +53,19 @@ function Chatbot() {
           { sender: "bot", message: response.response },
         ]);
       } catch (err) {
+        const isRateLimit = (err as { status?: number }).status === 429;
         setChatMessages((prev) => [
           ...prev,
-          { sender: "bot", message: "Failed to analyze the image." },
+          {
+            sender: "bot",
+            message: isRateLimit
+              ? "You're using the assistant too frequently. Please wait and try again later."
+              : "Failed to analyze the image.",
+          },
         ]);
       }
     } else {
       const userMessage = input;
-      setChatMessages((prev) => [
-        ...prev,
-        { sender: "user", message: userMessage },
-      ]);
       setInput("");
 
       try {
@@ -75,10 +74,23 @@ function Chatbot() {
           ...prev,
           { sender: "bot", message: response.response },
         ]);
-      } catch (err:any) {
+      } catch (err) {
+        const error = err as {
+          status?: number;
+          originalStatus?: number;
+          data?: { status?: number };
+        };
+        const status =
+          error.status || error.originalStatus || error.data?.status;
+        const isRateLimit = status === 429;
         setChatMessages((prev) => [
           ...prev,
-          { sender: "bot", message: "Sorry, something went wrong." },
+          {
+            sender: "bot",
+            message: isRateLimit
+              ? "You're chatting too quickly. Please try again in a few minutes."
+              : "Sorry, something went wrong.",
+          },
         ]);
       }
     }

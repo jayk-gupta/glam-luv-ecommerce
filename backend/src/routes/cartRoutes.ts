@@ -1,20 +1,19 @@
-const express = require("express")
+import express from "express";
 import {
   getCart,
   addToCart,
   updateCartItem,
   removeFromCart,
   clearCart,
-} from "../controllers/cartController";
-import { jwtAuthMiddleware } from "../jwt";
+} from "../controllers/cartController.js";
+import { jwtAuthMiddleware } from "../jwt.js";
+import { asyncHandler } from "../middleware/errorHandler.js";
 const router = express.Router()
 
-router.get("/",jwtAuthMiddleware,getCart)
-router.post("/add",jwtAuthMiddleware,addToCart)
-router.patch("/update",jwtAuthMiddleware,updateCartItem)
-router.delete("/remove",jwtAuthMiddleware, jwtAuthMiddleware, removeFromCart);
-router.delete("/clear",jwtAuthMiddleware,clearCart)
- 
+router.get("/", jwtAuthMiddleware, asyncHandler(getCart));
+router.post("/add", jwtAuthMiddleware, asyncHandler(addToCart));
+router.patch("/update", jwtAuthMiddleware, asyncHandler(updateCartItem));
+router.delete("/remove", jwtAuthMiddleware, asyncHandler(removeFromCart));
+router.delete("/clear", jwtAuthMiddleware, asyncHandler(clearCart));
 
-module.exports = router
-
+export default router;

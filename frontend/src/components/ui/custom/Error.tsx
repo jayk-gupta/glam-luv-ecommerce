@@ -1,30 +1,35 @@
 type ErrorProps = {
-  error: any;
+  error: unknown;
 };
 
 function Error({ error }: ErrorProps) {
+  const err = error as {
+    data?: {
+      message?: string;
+      email?: string[];
+      password?: string[];
+    };
+  };
+
   return (
-    <div className="text-red-500 mt-2">
+    <div className="text-red-500 mt-2 border">
       <p className="font-semibold">Error:</p>
 
-      {/* General message */}
-      {"data" in error && typeof error.data?.message === "string" && (
-        <p>{error.data.message}</p>
+      {typeof err.data?.message === "string" && (
+        <p className="text-red-500">{err.data.message}</p>
       )}
 
-      {/* Email-specific errors */}
-      {Array.isArray(error.data?.email) && (
+      {Array.isArray(err.data?.email) && (
         <ul className="list-disc ml-5">
-          {error.data.email.map((msg: string, i: number) => (
+          {err.data.email.map((msg, i) => (
             <li key={`email-${i}`}>{msg}</li>
           ))}
         </ul>
       )}
 
-      {/* Password-specific errors */}
-      {Array.isArray(error.data?.password) && (
+      {Array.isArray(err.data?.password) && (
         <ul className="list-disc ml-5">
-          {error.data.password.map((msg: string, i: number) => (
+          {err.data.password.map((msg, i) => (
             <li key={`password-${i}`}>{msg}</li>
           ))}
         </ul>

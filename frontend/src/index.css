@@ -17,6 +17,14 @@
   --color-midnight: #121063;
   --color-tahiti: #3ab7bf;
   --color-bermuda: #78dcca;
+
+  /* Used when real content replaces a skeleton */
+  --animate-fade-in: fade-in 0.25s ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 @layer utilities {

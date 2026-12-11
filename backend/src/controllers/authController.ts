@@ -1,9 +1,9 @@
 import { Request, Response } from "express";
-import User from "../models/User";
-import Otp from "../models/Otp";
-import { generateToken } from "../jwt";
-const nodemailer = require("nodemailer");
-const bcrypt = require("bcryptjs");
+import nodemailer from "nodemailer";
+import bcrypt from "bcryptjs";
+import User from "../models/User.js";
+import Otp from "../models/Otp.js";
+import { generateToken } from "../jwt.js";
 export interface AuthRequest extends Request {
   userPayload: {
     userId: string;
@@ -14,7 +14,7 @@ function generateOtp() {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-exports.startSignup = async (req: Request, res: Response) => {
+export const startSignup = async (req: Request, res: Response) => {
   const { email } = req.body;
   console.log(email);
   // if user exists
@@ -49,7 +49,7 @@ exports.startSignup = async (req: Request, res: Response) => {
 
 //////////////////////////////////////////////////////
 // verify OTP
-exports.verifyOtp = async (req: Request, res: Response) => {
+export const verifyOtp = async (req: Request, res: Response) => {
   const { email, otp } = req.body;
 
   const validOtp = await Otp.findOne({ email, otp });
@@ -66,7 +66,7 @@ exports.verifyOtp = async (req: Request, res: Response) => {
   });
 };
 
-exports.completeSignup = async (req: Request, res: Response) => {
+export const completeSignup = async (req: Request, res: Response) => {
   const { email, password } = req.body;
   const existingUser = await User.findOne({ email });
 
@@ -93,11 +93,12 @@ exports.completeSignup = async (req: Request, res: Response) => {
 };
 ///////////////////////////////////////////////////////
 // login
-exports.login = async (req: Request, res: Response) => {
+export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
   const user = await User.findOne({ email });
   console.log(user);
-  if (!user) return res.status(401).json({ message: "Invalid credentials" });
+  // password is optional in the User model, so check it exists before comparing
+  if (!user || !user.password) return res.status(401).json({ message: "Invalid credentials" });
 
   const isMatch = await bcrypt.compare(password, user.password);
   console.log(isMatch);

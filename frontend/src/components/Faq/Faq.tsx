@@ -4,7 +4,6 @@ import { BaselinePlus, SharpMinus } from "../Icons/Icons";
 function Faq() {
   const [openFaqs, setSelectedFaqs] = useState<Set<number>>(new Set());
   const handleToggle = (id: number) => {
-    // setSelectedFaq((prev) => (prev === id ? null : id));
     // prev is prev state of open faq ids
     setSelectedFaqs((prev) => {
       const newSet = new Set(prev);
@@ -20,15 +19,15 @@ function Faq() {
     });
   };
   return (
-    <div className="w-2/5 ">
+    <div className="w-full max-w-3xl px-4">
       <h3 className="text-4xl text-center mb-12">FAQs</h3>
-      <div className="flex flex-col gap-2 border border-gray-300 p-8 rounded-xl">
+      <div className="flex flex-col gap-2 border border-gray-300 p-4 sm:p-8 rounded-xl">
         {faqs.map((faq) => (
           <div
-            className="flex flex-col gap-12 border-b-3 border-gray-300 py-4"
+            className="flex flex-col gap-4 sm:gap-8 border-b-3 border-gray-300 py-4"
             key={faq.id}
           >
-            <h3 className="font-semibold text-xl flex justify-between">
+            <h3 className="font-semibold text-base sm:text-xl flex justify-between gap-4">
               {faq.question}
               <span className="relative borde flex">
                 <button
